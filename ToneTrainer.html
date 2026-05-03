@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Hit the Note! · Окарина-тренажёр</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            text-align: center;
+            background: #1e1e2f;
+            margin: 0;
+            padding: 12px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: #f0f0f0;
+        }
+        .header {
+            flex-shrink: 0;
+        }
+        h1 {
+            margin: 0 0 6px;
+            font-size: 1.4rem;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+        }
+        .lang-switch {
+            display: flex;
+            gap: 6px;
+            justify-content: flex-end;
+            margin-bottom: 4px;
+        }
+        .lang-switch button {
+            font-size: 0.75rem;
+            padding: 3px 10px;
+            border-radius: 15px;
+            border: 1px solid #5a5a7a;
+            background: transparent;
+            color: #aaaacc;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .lang-switch button.active {
+            background: #5b5fc7;
+            color: white;
+            border-color: #5b5fc7;
+        }
+        .panel {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px 14px;
+            background: #2a2a3c;
+            padding: 8px 14px;
+            border-radius: 20px;
+            margin: 6px 0;
+            font-size: 0.85rem;
+            border: 1px solid #3f3f5a;
+        }
+        select, button {
+            font-size: 0.85rem;
+            padding: 7px 13px;
+            border-radius: 30px;
+            border: 1px solid #5a5a7a;
+            background: #3b3b52;
+            color: #f0f0f0;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        select:focus, button:focus-visible {
+            outline: 2px solid #9a8cff;
+            outline-offset: 2px;
+        }
+        button {
+            background: #5b5fc7;
+            border: none;
+            color: white;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        button:hover {
+            background: #4e52b5;
+        }
+        button.secondary {
+            background: #3b3b52;
+            border: 1px solid #5a5a7a;
+            color: #e0e0ff;
+        }
+        button.secondary:hover {
+            background: #4a4a66;
+        }
+        button:disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+        .status-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin: 4px 0;
+        }
+        #noteDisplay {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #ffffff;
+            text-shadow: 0 0 12px rgba(180, 180, 255, 0.7);
+            min-width: 60px;
+        }
+        #centsDisplay {
+            font-size: 1rem;
+            font-weight: 600;
+            background: #2a2a3c;
+            padding: 4px 12px;
+            border-radius: 20px;
+            color: #ccccdd;
+        }
+        #status {
+            color: #aaaacc;
+            font-size: 0.8rem;
+        }
+        .game-stats {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            font-size: 0.8rem;
+            color: #ccccaa;
+            margin: 4px 0;
+        }
+        .game-stats span {
+            background: #2a2a3c;
+            padding: 2px 10px;
+            border-radius: 14px;
+        }
+        .main-area {
+            display: flex;
+            flex: 1 1 auto;
+            gap: 0;
+            min-height: 0;
+        }
+        canvas {
+            flex: 1 1 auto;
+            border: 2px solid #3f3f5a;
+            border-radius: 16px;
+            background: #1a1a2a;
+            display: block;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+            width: 100%;
+            min-height: 280px;
+        }
+        .footer-note {
+            font-size: 0.7rem;
+            color: #7a7a99;
+            margin-top: 4px;
+        }
+        @media (max-width: 600px) {
+            .panel {
+                gap: 6px;
+                padding: 6px 10px;
+            }
+            select, button {
+                padding: 5px 10px;
+                font-size: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="header">
+    <div class="lang-switch">
+        <button id="langRu" class="active">RU</button>
+        <button id="langEn">EN</button>
+    </div>
+    <h1>🎵 <span id="titleText">Hit the Note!</span> <span style="font-size:0.85rem;font-weight:400;color:#b0b0d0;">· <span id="subtitleText">окарина-тренажёр</span></span></h1>
+    <div class="panel">
+        <label for="rootNote" style="display:flex; align-items:center; gap:4px;" id="labelRoot">Тоника</label>
+        <select id="rootNote">
+            <option value="0">C</option><option value="1">C#</option><option value="2">D</option><option value="3">D#</option>
+            <option value="4">E</option><option value="5">F</option><option value="6">F#</option><option value="7">G</option>
+            <option value="8">G#</option><option value="9" selected>A</option><option value="10">A#</option><option value="11">B</option>
+        </select>
+        <label for="scaleType" style="display:flex; align-items:center; gap:4px;" id="labelScale">Строй</label>
+        <select id="scaleType">
+            <option value="major">Мажор</option><option value="minor">Минор</option><option value="chromatic">Хроматика</option>
+            <option value="pentatonic_major">Пентатоника (мажор)</option><option value="pentatonic_minor">Пентатоника (минор)</option>
+            <option value="arabic">Арабский</option>
+            <option value="none">Без подсветки</option>
+        </select>
+        <button id="highlightBtn" class="secondary">🎯 <span id="highlightText">Подсветить</span></button>
+    </div>
+    <div class="status-row">
+        <button id="startBtn">🎤 <span id="startText">Старт</span></button>
+        <button id="clearBtn" class="secondary">↺ <span id="clearText">Сброс</span></button>
+        <span id="noteDisplay">—</span>
+        <span id="centsDisplay">±0¢</span>
+    </div>
+    <div class="game-stats">
+        <span>🎯 <span id="hitCount">0</span></span>
+        <span>🔥 <span id="comboCount">0</span></span>
+    </div>
+    <div id="status">Нажмите «Старт» и играйте на окарине</div>
+</div>
+<div class="main-area">
+    <canvas id="graphCanvas" aria-label="Real-time pitch graph — keyboard below, history scrolls up"></canvas>
+</div>
+<div class="footer-note" id="footerNote">клавиатура снизу · золотая точка = попадание (±20¢) · серая = мимо</div>
+
+<script>
+  (function() {
+    // ----- localisation -----
+    const lang = { current: 'ru' };
+    const dict = {
+      ru: {
+        title: 'Hit the Note!',
+        subtitle: 'окарина-тренажёр',
+        labelRoot: 'Тоника',
+        labelScale: 'Строй',
+        scales: {
+          major: 'Мажор', minor: 'Минор', chromatic: 'Хроматика',
+          pentatonic_major: 'Пентатоника (мажор)', pentatonic_minor: 'Пентатоника (минор)',
+          arabic: 'Арабский', none: 'Без подсветки'
+        },
+        highlight: 'Подсветить',
+        start: 'Старт', stop: '⏹ Стоп', resume: '🎤 Старт',
+        clear: 'Сброс',
+        statusIdle: 'Нажмите «Старт» и играйте на окарине',
+        statusListening: 'Слушаю… играйте ровные ноты',
+        statusStopped: 'Остановлено',
+        statusMicError: 'Ошибка микрофона: ',
+        footer: 'клавиатура снизу · золотая точка = попадание (±20¢) · серая = мимо'
+      },
+      en: {
+        title: 'Hit the Note!',
+        subtitle: 'ocarina trainer',
+        labelRoot: 'Root',
+        labelScale: 'Scale',
+        scales: {
+          major: 'Major', minor: 'Minor', chromatic: 'Chromatic',
+          pentatonic_major: 'Pentatonic Major', pentatonic_minor: 'Pentatonic Minor',
+          arabic: 'Arabic', none: 'No highlight'
+        },
+        highlight: 'Highlight',
+        start: 'Start', stop: '⏹ Stop', resume: '🎤 Start',
+        clear: 'Clear',
+        statusIdle: 'Press Start and play your ocarina',
+        statusListening: 'Listening… play steady notes',
+        statusStopped: 'Stopped',
+        statusMicError: 'Microphone error: ',
+        footer: 'keyboard below · gold dot = on target (±20¢) · grey = off-target'
+      }
+    };
+
+    function applyLanguage(langKey) {
+      lang.current = langKey;
+      const t = dict[langKey];
+
+      document.getElementById('titleText').textContent = t.title;
+      document.getElementById('subtitleText').textContent = t.subtitle;
+      document.getElementById('labelRoot').textContent = t.labelRoot;
+      document.getElementById('labelScale').textContent = t.labelScale;
+
+      const scaleSelect = document.getElementById('scaleType');
+      for (let opt of scaleSelect.options) {
+        opt.textContent = t.scales[opt.value] || opt.value;
+      }
+
+      document.getElementById('highlightText').textContent = t.highlight;
+      document.getElementById('startText').textContent = t.start;
+      document.getElementById('clearText').textContent = t.clear;
+      document.getElementById('footerNote').textContent = t.footer;
+
+      // update status text according to current state
+      if (isListening) {
+        statusDiv.textContent = t.statusListening;
+      } else if (statusDiv.textContent.startsWith(dict['ru'].statusMicError) || statusDiv.textContent.startsWith(dict['en'].statusMicError)) {
+        // leave error as is
+      } else if (startBtn.textContent.includes(t.stop)) {
+        statusDiv.textContent = t.statusListening;
+      } else {
+        statusDiv.textContent = t.statusIdle;
+      }
+
+      // update start button text
+      if (isListening) {
+        startBtn.innerHTML = '🎤 ' + t.stop;
+      } else {
+        startBtn.innerHTML = '🎤 ' + t.start;
+      }
+
+      // lang buttons
+      document.getElementById('langRu').classList.toggle('active', langKey === 'ru');
+      document.getElementById('langEn').classList.toggle('active', langKey === 'en');
+    }
+
+    document.getElementById('langRu').addEventListener('click', () => applyLanguage('ru'));
+    document.getElementById('langEn').addEventListener('click', () => applyLanguage('en'));
+
+    // ----- audio state -----
+    let audioContext, analyser, microphone, isListening = false, animationId;
+    let scrollOffset = 0;
+    const SCROLL_SPEED = 1.0;
+    const MAX_HISTORY_MS = 30000;
+
+    // ----- note tracking -----
+    let noteHistory = [];
+    let lastValidNote = null;
+    let lastNoteTime = 0;
+    let activeScaleNoteIndices = new Set();
+
+    // ----- game stats -----
+    let hitCounter = 0;
+    let comboCounter = 0;
+
+    // ----- UI elements -----
+    const noteDisplay = document.getElementById('noteDisplay');
+    const centsDisplay = document.getElementById('centsDisplay');
+    const startBtn = document.getElementById('startBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const highlightBtn = document.getElementById('highlightBtn');
+    const rootNoteSelect = document.getElementById('rootNote');
+    const scaleTypeSelect = document.getElementById('scaleType');
+    const statusDiv = document.getElementById('status');
+    const canvas = document.getElementById('graphCanvas');
+    const ctx = canvas.getContext('2d');
+    const hitCountSpan = document.getElementById('hitCount');
+    const comboCountSpan = document.getElementById('comboCount');
+
+    // ----- canvas sizing -----
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width || 900;
+      canvas.height = rect.height || 400;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', () => { resizeCanvas(); drawGraph(); });
+
+    // ----- constants -----
+    const NOTE_START = 65;   // F4
+    const NOTE_END = 89;     // F6 (2 octaves)
+    const NOTES_RANGE = NOTE_END - NOTE_START;
+
+    const TOLERANCE_CENTS = 20;
+    const noteNames = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+
+    const scales = {
+      major: [0,2,4,5,7,9,11],
+      minor: [0,2,3,5,7,8,10],
+      chromatic: [0,1,2,3,4,5,6,7,8,9,10,11],
+      pentatonic_major: [0,2,4,7,9],
+      pentatonic_minor: [0,3,5,7,10],
+      arabic: [0,2,3,6,7,8,11]
+    };
+
+    // ----- helpers -----
+    function frequencyToNoteNumber(freq) {
+      if (!freq || freq < 20) return -1;
+      return 12 * Math.log2(freq / 440) + 69;
+    }
+
+    function noteNumberToName(noteNum) {
+      if (noteNum < 0) return '—';
+      const idx = ((Math.round(noteNum) % 12) + 12) % 12;
+      const octave = Math.floor(noteNum / 12) - 1;
+      return `${noteNames[idx]}${octave}`;
+    }
+
+    function calculateActiveNotes() {
+      const scaleType = scaleTypeSelect.value;
+      activeScaleNoteIndices.clear();
+      if (scaleType === 'none') return;
+      const root = parseInt(rootNoteSelect.value, 10);
+      const intervals = scales[scaleType];
+      if (!intervals) return;
+      for (let oct = -2; oct <= 8; oct++) {
+        for (let intv of intervals) {
+          const midi = root + intv + (oct * 12);
+          if (midi >= 0 && midi <= 127) {
+            activeScaleNoteIndices.add(((midi % 12) + 12) % 12);
+          }
+        }
+      }
+    }
+
+    function isNoteOnTarget(noteNumber) {
+      if (noteNumber < 0) return false;
+      const rounded = Math.round(noteNumber);
+      const cents = (noteNumber - rounded) * 100;
+      if (activeScaleNoteIndices.size > 0) {
+        if (!activeScaleNoteIndices.has(((rounded % 12) + 12) % 12)) return false;
+      }
+      return Math.abs(cents) <= TOLERANCE_CENTS;
+    }
+
+    function updateGameStats(onTarget) {
+      if (onTarget) {
+        hitCounter++;
+        comboCounter++;
+      } else {
+        comboCounter = 0;
+      }
+      hitCountSpan.textContent = hitCounter;
+      comboCountSpan.textContent = comboCounter;
+    }
+
+    // ----- audio init -----
+    async function initAudio() {
+      try {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        analyser = audioContext.createAnalyser();
+        analyser.fftSize = 8192;
+        analyser.smoothingTimeConstant = 0.75;
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        microphone = audioContext.createMediaStreamSource(stream);
+        microphone.connect(analyser);
+        isListening = true;
+        statusDiv.textContent = dict[lang.current].statusListening;
+        animateGraph();
+      } catch (err) {
+        statusDiv.textContent = dict[lang.current].statusMicError + err.message;
+      }
+    }
+
+    function stopAudio() {
+      isListening = false;
+      if (animationId) cancelAnimationFrame(animationId);
+      if (microphone) microphone.disconnect();
+      noteDisplay.textContent = '—';
+      centsDisplay.textContent = '±0¢';
+      statusDiv.textContent = dict[lang.current].statusStopped;
+    }
+
+    function analyzeAudio() {
+      if (!isListening || !analyser) return;
+
+      const bufferLength = analyser.frequencyBinCount;
+      const dataArray = new Uint8Array(bufferLength);
+      analyser.getByteFrequencyData(dataArray);
+      const sampleRate = audioContext.sampleRate;
+      let maxIdx = -1, maxVal = -Infinity;
+      for (let i = 0; i < bufferLength; i++) {
+        const freq = (i * sampleRate) / analyser.fftSize;
+        if (freq > 80 && freq < 2500 && dataArray[i] > maxVal) {
+          maxVal = dataArray[i];
+          maxIdx = i;
+        }
+      }
+      const now = Date.now();
+      if (maxIdx > 0 && maxVal > 18) {
+        const freq = (maxIdx * sampleRate) / analyser.fftSize;
+        const noteNum = frequencyToNoteNumber(freq);
+        const rounded = Math.round(noteNum);
+        const cents = (noteNum - rounded) * 100;
+        noteDisplay.textContent = noteNumberToName(noteNum);
+        centsDisplay.textContent = `${cents >= 0 ? '+' : ''}${cents.toFixed(0)}¢`;
+
+        const onTarget = isNoteOnTarget(noteNum);
+        updateGameStats(onTarget);
+
+        noteHistory.push({
+          y: scrollOffset,
+          noteNumber: noteNum,
+          timestamp: now,
+          cents: cents,
+          isSilent: false,
+          onTarget: onTarget
+        });
+        lastValidNote = noteNum;
+        lastNoteTime = now;
+        const cutoff = now - MAX_HISTORY_MS;
+        while (noteHistory.length && noteHistory[0].timestamp < cutoff) {
+          noteHistory.shift();
+        }
+      } else {
+        noteDisplay.textContent = '—';
+        centsDisplay.textContent = '±0¢';
+        if (lastValidNote !== null && (now - lastNoteTime) > 120) {
+          noteHistory.push({
+            y: scrollOffset,
+            noteNumber: -1,
+            timestamp: now,
+            isSilent: true,
+            cents: 0
+          });
+          lastValidNote = null;
+          comboCounter = 0;
+          comboCountSpan.textContent = comboCounter;
+        }
+      }
+    }
+
+    // ----- drawing (rotated 90°) -----
+    const KEYBOARD_HEIGHT = 42;
+
+    function drawKeyboard() {
+      const w = canvas.width, h = canvas.height;
+      const stepX = w / NOTES_RANGE;
+      const whiteKeys = [0, 2, 4, 5, 7, 9, 11];
+
+      for (let i = 0; i <= NOTES_RANGE; i++) {
+        const noteNum = NOTE_START + i;
+        const noteIdx = ((noteNum % 12) + 12) % 12;
+        const isWhite = whiteKeys.includes(noteIdx);
+        
+        if (!isWhite) continue;
+
+        const noteCenterX = i * stepX;
+        const keyLeft = noteCenterX - stepX * 0.5;
+        const keyRight = noteCenterX + stepX * 0.5;
+        const keyW = keyRight - keyLeft;
+
+        ctx.fillStyle = '#c8c8c8';
+        ctx.fillRect(keyLeft, h - KEYBOARD_HEIGHT, keyW, KEYBOARD_HEIGHT);
+        ctx.strokeStyle = '#4a4a5e';
+        ctx.lineWidth = 0.6;
+        ctx.strokeRect(keyLeft, h - KEYBOARD_HEIGHT, keyW, KEYBOARD_HEIGHT);
+
+        if (activeScaleNoteIndices.size > 0 && activeScaleNoteIndices.has(noteIdx)) {
+          const bandW = keyW * 0.4;
+          const bandX = noteCenterX - bandW / 2;
+          ctx.fillStyle = 'rgba(100, 140, 240, 0.50)';
+          ctx.fillRect(bandX, h - KEYBOARD_HEIGHT, bandW, KEYBOARD_HEIGHT);
+        }
+
+        ctx.fillStyle = '#2a2a2a';
+        ctx.font = '9px "Segoe UI", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(noteNumberToName(noteNum), noteCenterX, h - 5);
+      }
+
+      const blackKeys = [
+        { idx: 1 }, { idx: 3 }, { idx: 6 }, { idx: 8 }, { idx: 10 }
+      ];
+
+      const blackKeyHeight = KEYBOARD_HEIGHT * 0.58;
+      const blackKeyWidth = stepX * 0.55;
+
+      for (let i = 0; i <= NOTES_RANGE; i++) {
+        const noteNum = NOTE_START + i;
+        const noteIdx = ((noteNum % 12) + 12) % 12;
+        const isBlack = blackKeys.some(k => k.idx === noteIdx);
+        
+        if (!isBlack) continue;
+
+        const noteCenterX = i * stepX;
+        const keyLeft = noteCenterX - blackKeyWidth / 2;
+
+        ctx.fillStyle = '#1e1e1e';
+        ctx.fillRect(keyLeft, h - KEYBOARD_HEIGHT, blackKeyWidth, blackKeyHeight);
+        ctx.strokeStyle = '#0a0a0a';
+        ctx.lineWidth = 0.4;
+        ctx.strokeRect(keyLeft, h - KEYBOARD_HEIGHT, blackKeyWidth, blackKeyHeight);
+
+        if (activeScaleNoteIndices.size > 0 && activeScaleNoteIndices.has(noteIdx)) {
+          const bandW = blackKeyWidth * 0.5;
+          const bandX = noteCenterX - bandW / 2;
+          ctx.fillStyle = 'rgba(130, 160, 255, 0.70)';
+          ctx.fillRect(bandX, h - KEYBOARD_HEIGHT + 3, bandW, blackKeyHeight - 6);
+        }
+      }
+
+      ctx.strokeStyle = '#5a5a7a';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, h - KEYBOARD_HEIGHT);
+      ctx.lineTo(w, h - KEYBOARD_HEIGHT);
+      ctx.stroke();
+    }
+
+    function drawGraph() {
+      if (!canvas.width || !canvas.height) return;
+      const w = canvas.width, h = canvas.height;
+      const graphArea = h - KEYBOARD_HEIGHT;
+      const stepX = w / NOTES_RANGE;
+
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.fillStyle = '#1a1a2e';
+      ctx.fillRect(0, 0, w, graphArea);
+
+      ctx.strokeStyle = '#2a2a45';
+      ctx.lineWidth = 0.6;
+      for (let i = 0; i <= NOTES_RANGE; i++) {
+        const x = i * stepX;
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, graphArea);
+        ctx.stroke();
+      }
+
+      if (activeScaleNoteIndices.size > 0) {
+        for (let i = 0; i <= NOTES_RANGE; i++) {
+          const noteNum = NOTE_START + i;
+          const noteIdx = ((noteNum % 12) + 12) % 12;
+          if (activeScaleNoteIndices.has(noteIdx)) {
+            const noteCenterX = i * stepX;
+            const bandW = stepX * 0.4;
+            const bandX = noteCenterX - bandW / 2;
+            ctx.fillStyle = 'rgba(100, 140, 220, 0.12)';
+            ctx.fillRect(bandX, 0, bandW, graphArea);
+          }
+        }
+      }
+
+      for (let pt of noteHistory) {
+        if (pt.noteNumber >= NOTE_START && pt.noteNumber <= NOTE_END) {
+          const x = ((pt.noteNumber - NOTE_START) / NOTES_RANGE) * w;
+          const y = graphArea - (scrollOffset - pt.y);
+          if (y >= -10 && y <= graphArea + 10) {
+            if (pt.isSilent || pt.noteNumber < 0) {
+              ctx.fillStyle = '#4a4a5e';
+            } else {
+              ctx.fillStyle = pt.onTarget ? '#f0c45a' : '#6b6b7d';
+            }
+            ctx.beginPath();
+            ctx.arc(x, y, 2.4, 0, 2 * Math.PI);
+            ctx.fill();
+          }
+        }
+      }
+
+      if (lastValidNote !== null && (Date.now() - lastNoteTime) < 150) {
+        if (lastValidNote >= NOTE_START && lastValidNote <= NOTE_END) {
+          const x = ((lastValidNote - NOTE_START) / NOTES_RANGE) * w;
+          const y = graphArea;
+          const onTarget = isNoteOnTarget(lastValidNote);
+          const color = onTarget ? '#ffda75' : '#b0b0cc';
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(x, y, 7, 0, 2*Math.PI);
+          ctx.fill();
+          ctx.fillStyle = color + '66';
+          ctx.beginPath();
+          ctx.arc(x, y, 14, 0, 2*Math.PI);
+          ctx.fill();
+        }
+      }
+
+      drawKeyboard();
+    }
+
+    function animateGraph() {
+      if (!isListening) return;
+      analyzeAudio();
+      drawGraph();
+      scrollOffset += SCROLL_SPEED;
+      animationId = requestAnimationFrame(animateGraph);
+    }
+
+    function clearGraph() {
+      noteHistory = [];
+      lastValidNote = null;
+      scrollOffset = 0;
+      noteDisplay.textContent = '—';
+      centsDisplay.textContent = '±0¢';
+      hitCounter = 0;
+      comboCounter = 0;
+      hitCountSpan.textContent = '0';
+      comboCountSpan.textContent = '0';
+      drawGraph();
+    }
+
+    // ----- events -----
+    startBtn.addEventListener('click', async () => {
+      const t = dict[lang.current];
+      if (!isListening) {
+        await initAudio();
+        startBtn.innerHTML = '🎤 ' + t.stop;
+        clearBtn.disabled = true;
+      } else {
+        stopAudio();
+        startBtn.innerHTML = '🎤 ' + t.start;
+        clearBtn.disabled = false;
+        drawGraph();
+      }
+    });
+
+    clearBtn.addEventListener('click', clearGraph);
+
+    highlightBtn.addEventListener('click', () => {
+      calculateActiveNotes();
+      drawGraph();
+    });
+
+    calculateActiveNotes();
+    drawGraph();
+    applyLanguage('ru');
+
+    rootNoteSelect.addEventListener('change', () => {
+      calculateActiveNotes();
+      drawGraph();
+    });
+    scaleTypeSelect.addEventListener('change', () => {
+      calculateActiveNotes();
+      drawGraph();
+    });
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      drawGraph();
+    });
+  })();
+</script>
+</body>
+</html>
